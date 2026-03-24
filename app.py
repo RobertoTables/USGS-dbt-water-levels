@@ -10,19 +10,21 @@ with data as (
     site_name,
     -- normalize to plain timestamp for consistent comparisons
     cast(observed_at as timestamp) as observed_at,
-    gage_height_ft,
+    cast(gage_height_ft as double) as gage_height_ft,
     qualifier,
     usgs_timezone
   from main.water_levels
 )
 select *
 from data
-
+where observed_at >= cast(now() as timestamp) - interval '90 days'
+  and gage_height_ft > -1000
+  and gage_height_ft < 1000
 order by observed_at
 """
 
 st.set_page_config(page_title="USGS Water Levels", layout="wide")
-st.title("USGS Water Levels - Last 7 Days")
+st.title("USGS Water Levels - Last 90 Days")
 st.caption("Monitoring locations: 07055660, 06893390 (gage height in feet)")
 
 try:
@@ -50,6 +52,7 @@ st.vega_lite_chart(
                 {"field": "site_name", "type": "nominal"},
                 {"field": "observed_at", "type": "temporal"},
                 {"field": "gage_height_ft", "type": "quantitative"},
+                {"field": "qualifier", "type": "nominal"},
             ],
         },
     },
