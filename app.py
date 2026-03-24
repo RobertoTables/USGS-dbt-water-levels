@@ -4,15 +4,20 @@ import streamlit as st
 
 DB_FILE = "data/usgs.duckdb"
 QUERY = """
-select
-  site_no,
-  site_name,
-  observed_at,
-  gage_height_ft,
-  qualifier,
-  usgs_timezone
-from water_levels
-where observed_at >= now() - interval '7 days'
+with data as (
+  select
+    site_no,
+    site_name,
+    -- normalize to plain timestamp for consistent comparisons
+    cast(observed_at as timestamp) as observed_at,
+    gage_height_ft,
+    qualifier,
+    usgs_timezone
+  from main.water_levels
+)
+select *
+from data
+
 order by observed_at
 """
 
@@ -21,7 +26,9 @@ st.title("USGS Water Levels - Last 7 Days")
 st.caption("Monitoring locations: 07055660, 06893390 (gage height in feet)")
 
 try:
-    df = duckdb.query(QUERY).to_df()
+    con = duckdb.connect(DB_FILE, read_only=True)
+    df = con.execute(QUERY).df()
+    con.close()
 except Exception as exc:
     st.error(f"Could not read DuckDB file at {DB_FILE}: {exc}")
     st.stop()
