@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: usgs
+    description: USGS NWIS instant values ingested into DuckDB
+    schema: main
+    tables:
+      - name: water_levels
+        description: Raw gage height readings for selected monitoring locations

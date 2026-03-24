@@ -1,0 +1,8 @@
+usgs_water_levels:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: data/usgs.duckdb
+      threads: 4
+      schema: main

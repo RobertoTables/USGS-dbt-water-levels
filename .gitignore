@@ -1,0 +1,19 @@
+# Python / env
+.venv/
+__pycache__/
+*.pyc
+
+# dbt artifacts
+target/
+logs/
+dbt_packages/
+
+# DuckDB data
+data/*.duckdb
+
+# OS/editor
+.DS_Store
+*.log
+.user.yml
+.vscode/
+MEMORY.md
