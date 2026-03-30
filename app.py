@@ -3,12 +3,17 @@ import pandas as pd
 import streamlit as st
 
 DB_FILE = "data/usgs.duckdb"
-SITE_LABELS = {
-    "07055660": "Buffalo River at Ponca, AR",
-    "06893390": "INDIAN C AT STATE LINE RD, LEAWOOD, KS",
-}
 RANGES = [(7, "Last 7 days"), (14, "Last 14 days"), (30, "Last 30 days"), (60, "Last 60 days"), (90, "Last 90 days")]
 TABLE_BY_RANGE = {7: "water_levels_last_7", 14: "water_levels_last_14", 30: "water_levels_last_30", 60: "water_levels_last_60", 90: "water_levels_last_90"}
+SITE_LABELS = {
+    "07055660": "Ponca",
+    "06893390": "Indian Creek",
+    "07067000": "Current - Van Buren",
+    "07064533": "Current - Akers",
+    "07071500": "Eleven Point",
+    "07065495": "Alley Spring",
+    "07065200": "Jack's Fork",
+}
 
 
 def load_range(days: int, site_no: str) -> pd.DataFrame:
@@ -31,16 +36,17 @@ def load_range(days: int, site_no: str) -> pd.DataFrame:
 
 st.set_page_config(page_title="USGS Water Levels", layout="wide")
 st.title("USGS Water Levels")
-st.caption("Monitoring locations: Buffalo River at Ponca, AR; INDIAN C AT STATE LINE RD, LEAWOOD, KS")
+st.caption("Monitoring locations with clean gage height data (|height| < 1000 ft)")
 
-site_tabs = st.tabs(list(SITE_LABELS.values()))
+range_tabs = st.tabs([label for _, label in RANGES])
 
-for site_tab, (site_no, site_label) in zip(site_tabs, SITE_LABELS.items()):
-    with site_tab:
-        st.subheader(site_label)
-        range_tabs = st.tabs([label for _, label in RANGES])
-        for inner_tab, (days, label) in zip(range_tabs, RANGES):
-            with inner_tab:
+for range_tab, (days, range_label) in zip(range_tabs, RANGES):
+    with range_tab:
+        st.subheader(range_label)
+        site_tabs = st.tabs(list(SITE_LABELS.values()))
+        for site_tab, (site_no, site_label) in zip(site_tabs, SITE_LABELS.items()):
+            with site_tab:
+                st.caption(f"Site: {site_label} ({site_no})")
                 try:
                     df = load_range(days, site_no)
                 except Exception as exc:
@@ -75,5 +81,5 @@ for site_tab, (site_no, site_label) in zip(site_tabs, SITE_LABELS.items()):
                 latest = df.sort_values("observed_at").groupby("site_no").tail(1)
                 st.table(latest[["site_no", "site_name", "observed_at", "gage_height_ft", "qualifier"]])
 
-                with st.expander(f"Raw rows ({label})"):
+                with st.expander(f"Raw rows ({range_label})"):
                     st.dataframe(df, use_container_width=True)
