@@ -1,5 +1,5 @@
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import duckdb
@@ -7,16 +7,29 @@ import pandas as pd
 import requests
 
 DB_FILE = Path(__file__).resolve().parent.parent / "data" / "usgs.duckdb"
-USGS_SITES = ["07055660", "06893390"]
+USGS_SITES = [
+    "07055660",  # Ponca
+    "06893390",  # Indian Creek
+    "07067000",  # Current - Van Buren
+    "07064533",  # Current - Akers
+    "07071500",  # Eleven Point
+    "07065495",  # Alley Spring
+    "07065200",  # Jack's Fork
+]
 # Parameter 00065 = gage height (feet)
-USGS_URL = (
-    "https://waterservices.usgs.gov/nwis/iv/?"
-    f"sites={','.join(USGS_SITES)}&parameterCd=00065&format=json&siteStatus=all&period=P7D"
-)
+API_BASE = "https://waterservices.usgs.gov/nwis/iv/"
 
 
 def fetch_usgs_json() -> dict:
-    resp = requests.get(USGS_URL, timeout=30)
+    start = (datetime.utcnow() - timedelta(days=90)).date().isoformat()
+    params = {
+        "sites": ",".join(USGS_SITES),
+        "parameterCd": "00065",
+        "format": "json",
+        "siteStatus": "all",
+        "startDT": start,
+    }
+    resp = requests.get(API_BASE, params=params, timeout=30)
     resp.raise_for_status()
     return resp.json()
 

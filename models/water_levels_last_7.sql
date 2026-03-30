@@ -1,7 +1,7 @@
 with src as (
     select *
-    from {{ source('usgs', 'water_levels') }}
-    
+    from {{ ref('water_levels_clean') }}
+    where observed_at >= cast(current_timestamp as timestamp) - interval '7 days'
 )
 
 select
